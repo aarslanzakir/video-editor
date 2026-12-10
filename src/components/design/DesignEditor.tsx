@@ -72,6 +72,9 @@ const PATTERNS: { value: Pattern; label: string }[] = [
   { value: "grid", label: "Grid" },
   { value: "stars", label: "Geometric stars (Islamic)" },
   { value: "waves", label: "Waves" },
+  { value: "rays", label: "Sunburst rays" },
+  { value: "confetti", label: "Confetti" },
+  { value: "party", label: "Rays + confetti" },
 ];
 
 const SHAPES: { shape: ShapeKind; label: string }[] = [

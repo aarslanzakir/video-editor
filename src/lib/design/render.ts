@@ -355,6 +355,52 @@ function drawPattern(ctx: CanvasRenderingContext2D, d: Design) {
         ctx.closePath();
       }
     ctx.stroke();
+  } else if (bg.pattern === "rays" || bg.pattern === "party" || bg.pattern === "confetti") {
+    ctx.closePath();
+    if (bg.pattern !== "confetti") {
+      // sunburst: alternating wedges from a point in the upper middle
+      const cx = W / 2,
+        cy = H * 0.36,
+        R = Math.hypot(W, H),
+        n = 28;
+      ctx.beginPath();
+      for (let i = 0; i < n; i += 2) {
+        const a0 = (i / n) * Math.PI * 2,
+          a1 = ((i + 1) / n) * Math.PI * 2;
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + Math.cos(a0) * R, cy + Math.sin(a0) * R);
+        ctx.lineTo(cx + Math.cos(a1) * R, cy + Math.sin(a1) * R);
+        ctx.closePath();
+      }
+      ctx.fill();
+    }
+    if (bg.pattern !== "rays") {
+      // confetti: small bright pieces, mostly around the edges so text stays clear (same layout every render)
+      let seed = 7;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+      const colors = ["#f97316", "#ec4899", "#22d3ee", "#facc15", "#ffffff", "#ef4444", "#38bdf8"];
+      const count = Math.round((W * H) / 26000);
+      ctx.globalAlpha = 0.9;
+      for (let i = 0; i < count; i++) {
+        const x = rnd() * W,
+          y = rnd() * H,
+          central = Math.abs(x - W / 2) < W * 0.3 && y > H * 0.08 && y < H * 0.92;
+        const keep = rnd();
+        const w = s * (0.16 + rnd() * 0.14),
+          h = w * (0.5 + rnd() * 0.5),
+          rot = rnd() * Math.PI;
+        const col = colors[Math.floor(rnd() * colors.length)];
+        if (central && keep < 1) continue;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.fillStyle = col;
+        ctx.fillRect(-w / 2, -h / 2, w, h);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+    return;
   } else if (bg.pattern === "waves") {
     for (let y = 0; y < H + s; y += s / 1.5) {
       ctx.moveTo(0, y);

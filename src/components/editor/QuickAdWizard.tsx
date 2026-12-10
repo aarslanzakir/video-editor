@@ -73,6 +73,20 @@ export default function QuickAdWizard({ onClose }: { onClose: () => void }) {
     setLines(tpl.fields.find((f) => f.key === "lines" || f.key === "price")?.default || "");
   }, [tpl]);
 
+  const [logoBusy, setLogoBusy] = useState(false);
+  const logoUrl = brand.logoId ? `/api/media/${brand.logoId}` : "";
+  async function addLogo(f: File) {
+    setLogoBusy(true);
+    try {
+      const m = await uploadFile(f);
+      useEditor.getState().upsertMedia(m);
+      setBrand((br) => ({ ...br, logoId: m.id }));
+    } catch (e) {
+      useEditor.getState().notify((e as Error).message, "error");
+    } finally {
+      setLogoBusy(false);
+    }
+  }
   const photoCount = pickedStock.length + own.length;
   const canNext = [!!(brand.business.trim() && brand.phone.trim()), photoCount > 0, true, true, true][step];
 
@@ -140,7 +154,7 @@ export default function QuickAdWizard({ onClose }: { onClose: () => void }) {
       if (endScreen) {
         say("Making your contact end screen…");
         const p = useEditor.getState().project!;
-        const card = DESIGN_TEMPLATES.find((t) => t.id === "contact-card")!;
+        const card = DESIGN_TEMPLATES.find((t) => t.id === "logo-poster")!;
         const m = await saveDesign(card.build(p.width, p.height, brand));
         placeDesign(m, "outro", { duration: 4, mode: "insert" });
       }
@@ -202,6 +216,19 @@ export default function QuickAdWizard({ onClose }: { onClose: () => void }) {
             <>
               <h3 className="text-lg font-semibold">Your business</h3>
               <p className="text-sm text-muted">Used for the title, the end screen and the voice script. Saved for next time.</p>
+              <div className="flex items-center gap-3 rounded-lg bg-panel2 p-3">
+                <div className="checker h-16 w-16 shrink-0 overflow-hidden rounded-full">
+                  {logoUrl && <img src={logoUrl} alt="Logo" className="h-full w-full object-contain" />}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-medium">Logo (optional)</div>
+                  <div className="text-xs text-muted">Shown big on the end screen</div>
+                </div>
+                <label className="btn-ghost cursor-pointer">
+                  {logoBusy ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />} {brand.logoId ? "Change" : "Add logo"}
+                  <input type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && void addLogo(e.target.files[0])} />
+                </label>
+              </div>
               {(
                 [
                   ["business", "Business name", "Pak Printing Press"],

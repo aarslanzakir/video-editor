@@ -48,7 +48,7 @@ export default function DesignPanel() {
           <button className="btn-primary py-2.5" onClick={() => openNewDesign("intro", "print-hero")}>
             <Play size={15} /> Splash screen
           </button>
-          <button className="btn-primary py-2.5" onClick={() => openNewDesign("outro", "contact-card")}>
+          <button className="btn-primary py-2.5" onClick={() => openNewDesign("outro", "logo-poster")}>
             <Flag size={15} /> End screen
           </button>
           <button className="btn-ghost col-span-2" onClick={() => openNewDesign("poster")}>

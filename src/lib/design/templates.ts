@@ -346,6 +346,50 @@ export const DESIGN_TEMPLATES: DesignTemplate[] = [
   },
   // ----- end screens -----
   {
+    id: "logo-poster",
+    name: "Logo Poster (Call / WhatsApp)",
+    purpose: "outro",
+    swatch: "radial-gradient(#3f51d9,#1a237e)",
+    build: (W, H, b) => {
+      const u = Math.min(W, H) / 1080;
+      const BLOCK = 1400; // content height in units, scaled to fit any aspect ratio
+      const v = u * Math.min(1, (H * 0.94) / (BLOCK * u));
+      const top = (H - BLOCK * v) / 2;
+      const cx = W / 2;
+      const col = Math.min(W * 0.92, 1000 * v);
+      const left = cx - col / 2;
+      const logo = 560 * v;
+      const ly = top + logo / 2;
+      const phone = (b.whatsapp || b.phone).trim();
+      const initials = b.business.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "AB";
+      const emblem: Layer[] = b.logoId
+        ? [imageLayer(b.logoId, cx - logo / 2, ly - logo / 2, logo, logo, { name: "Logo", fit: "contain", mask: "circle", border: { color: "#ffffff", width: 12 * v }, shadow: shadow(40, "rgba(0,0,0,0.45)", 10 * v) })]
+        : [
+            shapeLayer("ellipse", cx - logo / 2, ly - logo / 2, logo, logo, { name: "Logo ring", fill: "#2e3a9e", stroke: { color: "#ffffff", width: 12 * v }, shadow: shadow(40, "rgba(0,0,0,0.45)", 10 * v) }),
+            shapeLayer("ellipse", cx - logo * 0.36, ly - logo * 0.36, logo * 0.72, logo * 0.72, { name: "Logo centre", fill: "#fde047", fill2: "#fff7d6", angle: 0, stroke: { color: "#ffffff", width: 6 * v } }),
+            textLayer(initials, cx - logo * 0.36, ly - logo * 0.13, logo * 0.72, { name: "Initials", font: "anton", weight: 400, size: logo * 0.28, color: "#ef1c24", stroke: { color: "#ffffff", width: 8 * v }, lineHeight: 1.2 }),
+            iconLayer("star", cx - logo * 0.44, ly - 22 * v, 44 * v, { color: "#ffffff", strokeWidth: 2 }),
+            iconLayer("star", cx + logo * 0.44 - 44 * v, ly - 22 * v, 44 * v, { color: "#ffffff", strokeWidth: 2 }),
+          ];
+      return {
+        version: 1,
+        name: `${b.business} – end screen`,
+        width: W,
+        height: H,
+        background: background({ color: "#3f51d9", color2: "#16206e", radial: true, pattern: "party", patternColor: "#ffffff", patternOpacity: 0.07 }),
+        layers: [
+          ...emblem,
+          textLayer(b.business.toUpperCase(), left, top + 600 * v, col, { name: "Business name", font: "anton", weight: 400, size: 124 * v, color: "#ffffff", lineHeight: 1.05, stroke: { color: "#141a5e", width: 14 * v }, shadow: shadow(18, "rgba(0,0,0,0.55)", 6 * v) }),
+          textLayer(b.tagline.toUpperCase(), left, top + 760 * v, col, { name: "Tagline", font: "montserrat", weight: 900, size: 40 * v, color: "#ffffff", lineHeight: 1.2, shadow: shadow(10, "rgba(0,0,0,0.4)", 3 * v) }),
+          { ...textLayer("ABHI ORDER KAREIN", left, top + 860 * v, col, { name: "Order button", font: "anton", weight: 400, size: 70 * v, color: "#ffffff", lineHeight: 1.15, bg: { color: "#f0357a", padX: 44 * v, padY: 16 * v, radius: 22 * v }, stroke: { color: "#a3134d", width: 4 * v }, shadow: shadow(24, "rgba(0,0,0,0.45)", 8 * v) }), rotation: -2 },
+          textLayer("CALL / WHATSAPP", left, top + 1010 * v, col, { name: "Call label", font: "montserrat", weight: 900, size: 50 * v, color: "#facc15", lineHeight: 1.2, shadow: shadow(10, "rgba(0,0,0,0.4)", 3 * v) }),
+          textLayer(phone, left, top + 1095 * v, col, { name: "Phone", font: "anton", weight: 400, size: 140 * v, color: "#141a5e", lineHeight: 1.1, letterSpacing: 2 * v, bg: { color: "#facc15", padX: 40 * v, padY: 14 * v, radius: 24 * v }, shadow: shadow(24, "rgba(0,0,0,0.45)", 8 * v) }),
+          textLayer(b.address, left, top + 1330 * v, col, { name: "Address", font: "poppins", weight: 700, size: 46 * v, color: "#ffffff", lineHeight: 1.2, shadow: shadow(10, "rgba(0,0,0,0.4)", 3 * v) }),
+        ],
+      };
+    },
+  },
+  {
     id: "contact-card",
     name: "Contact Card",
     purpose: "outro",

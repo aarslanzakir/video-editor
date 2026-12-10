@@ -91,7 +91,7 @@ export interface IconLayer extends LayerBase {
 
 export type Layer = TextLayer | ImageLayer | ShapeLayer | IconLayer;
 
-export type Pattern = "none" | "dots" | "lines" | "grid" | "stars" | "waves";
+export type Pattern = "none" | "dots" | "lines" | "grid" | "stars" | "waves" | "rays" | "confetti" | "party";
 
 export interface DesignBackground {
   color: string;
