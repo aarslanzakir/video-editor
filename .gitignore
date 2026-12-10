@@ -1,0 +1,14 @@
+node_modules
+.next
+.next-dev
+data/
+.env
+.env.local
+bin/
+next-env.d.ts
+models/
+stock/
+
+# logs and build caches
+*.log
+tsconfig.tsbuildinfo
