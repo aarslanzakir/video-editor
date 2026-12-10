@@ -128,6 +128,20 @@ After the first run, everything works offline:
 
 Whisper writes Urdu speech in Urdu script. The studio transliterates it to Roman Urdu using a built-in dictionary of common words plus phonetic rules. Urdu script leaves out most short vowels, so some words need a manual fix. When you correct a word in a caption, the correction is remembered for future transcriptions. Use **Whisper Small** for the best Urdu accuracy. You can also choose **Urdu script** captions, which are shown right-to-left in Noto Nastaliq.
 
+### Deploy on Vercel
+
+Import the GitHub repo in Vercel and deploy. No settings or keys are needed. Vercel has no lasting disk and can't run native programs, so the hosted version works differently from your own computer:
+
+| | Self-hosted (`npm start`) | Vercel |
+|---|---|---|
+| Projects & media | `./data` on the server | In each visitor's own browser (IndexedDB, via `public/sw.js`). Private to that device, and kept until the browser's site data is cleared |
+| Captions (Whisper) | On the server (fast, any browser) | In the browser (Whisper Base, falling back to Tiny on low memory). The model downloads once (about 1–3 min) |
+| Urdu AI voices (Piper) | ✓ | ✗: record or upload your own voice instead (or set `ELEVENLABS_API_KEY` in Vercel for ElevenLabs) |
+| Printing stock | `./stock` | Loaded straight from Wikimedia (`src/lib/stock-manifest.json`) |
+| Editing, templates, Design studio, Quick ad, export | ✓ | ✓ (all in the browser) |
+
+To try the hosted behaviour locally: `BROWSER_STORAGE=1 npm run build && npm start`.
+
 ### Running on your own server
 
 ```bash

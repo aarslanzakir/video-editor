@@ -124,6 +124,7 @@ for (let i = 0; i < LIST.length; i += 8) {
       licenseUrl: clean(m.LicenseUrl?.value),
       source: ii.descriptionurl,
       attributionRequired: /^CC BY/i.test(licence),
+      url, // direct Wikimedia link (used by the hosted version, see scripts/stock-manifest.mjs)
     });
     fs.writeFileSync(creditsFile, JSON.stringify(credits, null, 2));
     await sleep(1500);

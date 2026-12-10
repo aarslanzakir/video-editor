@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
+import manifest from "../stock-manifest.json";
 
-/** Free printing-press photos/videos fetched by `npm run stock` (see scripts/download-stock.mjs). */
+/** Free printing-press photos/videos: ./stock (from `npm run stock`), else direct Wikimedia links. */
 export const STOCK_DIR = path.resolve(process.env.STOCK_DIR || "./stock");
 
 export interface StockItem {
@@ -9,24 +10,28 @@ export interface StockItem {
   title: string;
   kind: "image" | "video";
   tags: string;
-  description: string;
+  description?: string;
   author: string;
   license: string;
   licenseUrl: string;
   source: string;
   attributionRequired: boolean;
+  /** direct Wikimedia link (used when the file isn't in ./stock, e.g. on Vercel) */
+  url?: string;
 }
+
+export const isLocal = (s: StockItem) => fs.existsSync(path.join(STOCK_DIR, s.file));
 
 export function listStock(): StockItem[] {
+  let local: StockItem[] = [];
   try {
-    const all = JSON.parse(fs.readFileSync(path.join(STOCK_DIR, "credits.json"), "utf8")) as StockItem[];
-    return all.filter((s) => fs.existsSync(path.join(STOCK_DIR, s.file)));
-  } catch {
-    return [];
-  }
+    local = (JSON.parse(fs.readFileSync(path.join(STOCK_DIR, "credits.json"), "utf8")) as StockItem[]).filter(isLocal);
+  } catch {}
+  if (local.length) return local;
+  return manifest as StockItem[];
 }
 
-/** Resolve a stock file name safely (only names listed in credits.json). */
+/** Resolve a stock file name safely (only names in the list). */
 export function stockItem(name: string): StockItem | undefined {
   return listStock().find((s) => s.file === name);
 }

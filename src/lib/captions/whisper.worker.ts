@@ -19,7 +19,7 @@ env.fetch = (async (input: any, init?: any) => {
   return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
 }) as typeof env.fetch;
 if (env.backends?.onnx?.wasm) {
-  env.backends.onnx.wasm.wasmPaths = "/ort/"; // served locally, see src/app/ort/[file]/route.ts
+  env.backends.onnx.wasm.wasmPaths = "/ort/"; // static files copied by scripts/copy-ort.mjs
   const cores = (self as any).navigator?.hardwareConcurrency || 2;
   // Too many threads can exhaust memory on small machines; leave a couple of cores for the UI.
   env.backends.onnx.wasm.numThreads = (self as any).crossOriginIsolated ? Math.max(1, Math.min(8, cores - 2)) : 1;

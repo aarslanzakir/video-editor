@@ -13,7 +13,11 @@ export const WHISPER_MODELS = [
 ];
 
 /** Best model for a language, preferring ones already downloaded to ./models. */
+/** Hosted without a server disk (Vercel): Whisper runs in the browser, so prefer the lighter models. */
+const BROWSER_ONLY = process.env.NEXT_PUBLIC_BROWSER_STORAGE === "1";
+
 export async function pickWhisperModel(lang: CaptionLanguage): Promise<string> {
+  if (BROWSER_ONLY) return "onnx-community/whisper-base_timestamped";
   const pref = lang === "english" ? ["base", "small", "tiny"] : ["small", "base", "tiny"];
   const ids = pref.map((p) => `onnx-community/whisper-${p}_timestamped`);
   try {
@@ -94,6 +98,7 @@ function progressTracker(onStatus: (msg: string, progress?: number) => void) {
 }
 
 class ServerUnavailable extends Error {}
+class WhisperOOM extends Error {}
 
 /** Whisper on the local Node server (native, 64-bit): fast and independent of browser memory. */
 async function transcribeOnServer(audio: Float32Array, model: string, whisperLang: string | null, onStatus: (msg: string, progress?: number) => void): Promise<TimedWord[]> {
@@ -154,7 +159,13 @@ function transcribeInBrowser(audio: Float32Array, model: string, whisperLang: st
           // free the worker memory so the next attempt starts clean
           w.terminate();
           worker = null;
-          reject(new Error("Your browser ran out of memory for Whisper (common in 32-bit Chrome). Make sure the Reels Studio server is running so captions are made there, or use 64-bit Chrome/Edge."));
+          reject(
+            new WhisperOOM(
+              BROWSER_ONLY
+                ? "Your browser ran out of memory for captions (common in 32-bit Chrome). Try 64-bit Chrome/Edge or a phone, or use the self-hosted version which makes captions on the computer."
+                : "Your browser ran out of memory for Whisper (common in 32-bit Chrome). Make sure the Reels Studio server is running so captions are made there, or use 64-bit Chrome/Edge.",
+            ),
+          );
         } else reject(new Error(m.error));
       }
     };
@@ -176,7 +187,7 @@ export async function transcribe(
   onStatus: (msg: string, progress?: number) => void,
 ): Promise<TimedWord[]> {
   const whisperLang = language === "english" ? "english" : language === "auto" ? null : "urdu";
-  if (!whisperUsesGPU()) {
+  if (!whisperUsesGPU() && !BROWSER_ONLY) {
     try {
       return await transcribeOnServer(audio, model, whisperLang, onStatus);
     } catch (e) {
@@ -184,7 +195,15 @@ export async function transcribe(
       console.warn("Server Whisper unavailable, using the browser:", e.message);
     }
   }
-  return transcribeInBrowser(audio, model, whisperLang, onStatus);
+  try {
+    return await transcribeInBrowser(audio, model, whisperLang, onStatus);
+  } catch (e) {
+    // low-memory browsers (32-bit Chrome): retry once with the smallest model
+    const tiny = "onnx-community/whisper-tiny_timestamped";
+    if (!(e instanceof WhisperOOM) || model === tiny) throw e;
+    onStatus("Not enough memory – retrying with the small Tiny model…");
+    return transcribeInBrowser(audio, tiny, whisperLang, onStatus);
+  }
 }
 
 /** Resample any AudioBuffer to 16 kHz mono (Whisper input format). */

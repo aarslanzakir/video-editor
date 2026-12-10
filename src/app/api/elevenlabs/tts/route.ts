@@ -51,6 +51,9 @@ export async function POST(req: Request) {
     if (cur) words.push({ text: cur, start: s, end: e });
   }
   const duration = words.length ? words[words.length - 1].end + 0.2 : 0;
+  // browser-storage deployments (Vercel): hand the audio back; the service worker stores it
+  if (req.headers.get("x-browser-storage") === "1")
+    return NextResponse.json({ audioBase64: j.audio_base64, name: `ElevenLabs – ${String(text).slice(0, 28)}.mp3`, mime: "audio/mpeg", duration, words });
   const media = saveGeneratedMedia(audio, `ElevenLabs – ${String(text).slice(0, 28)}.mp3`, "mp3", "audio/mpeg", duration ? { duration } : {});
   return NextResponse.json({ media, words });
 }

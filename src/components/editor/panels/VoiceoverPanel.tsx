@@ -8,6 +8,7 @@ import { generateVoiceover, placeVoiceover, uploadFile, generateCaptions } from 
 import { pickWhisperModel, type CaptionLanguage } from "@/lib/captions";
 import type { MediaItem } from "@/lib/types";
 import { PanelHeader, Slider, Select, Toggle, Progress } from "../../ui";
+import { BROWSER_STORAGE } from "@/components/StorageGate";
 
 type Tab = "piper" | "elevenlabs" | "record" | "upload";
 interface Status {
@@ -191,6 +192,10 @@ export default function VoiceoverPanel() {
         {tab === "piper" &&
           (!status ? (
             <Loader2 className="animate-spin text-muted" />
+          ) : (!status.piper.available || !status.piper.voices.length) && BROWSER_STORAGE ? (
+            <SetupBox title="Urdu AI voices run on the self-hosted version">
+              <p>The free Piper voices need a computer that runs the studio (see the README – it runs on any Windows, Mac or Linux PC). On this website, use the Record or Upload tab to add your own voice; captions are still made automatically.</p>
+            </SetupBox>
           ) : !status.piper.available || !status.piper.voices.length ? (
             <SetupBox title="Piper (free, offline neural TTS) is not installed">
               <p>Run once in the project folder:</p>

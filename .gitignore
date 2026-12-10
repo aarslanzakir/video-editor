@@ -12,3 +12,5 @@ stock/
 # logs and build caches
 *.log
 tsconfig.tsbuildinfo
+public/ort/
+.next-vercel

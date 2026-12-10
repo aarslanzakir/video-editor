@@ -6,7 +6,11 @@ import { DatabaseSync } from "node:sqlite";
 
 export const DATA_DIR = path.resolve(process.env.DATA_DIR || "./data");
 export const MEDIA_DIR = path.join(DATA_DIR, "media");
-fs.mkdirSync(MEDIA_DIR, { recursive: true });
+try {
+  fs.mkdirSync(MEDIA_DIR, { recursive: true });
+} catch {
+  // read-only filesystem (e.g. Vercel): projects and media are stored in the browser instead
+}
 
 const g = globalThis as unknown as { __db?: DatabaseSync };
 

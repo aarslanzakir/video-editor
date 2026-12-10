@@ -15,6 +15,7 @@ import { saveDesign, placeDesign } from "@/lib/design/actions";
 import { importStock, loadStock, stockUrl, type StockEntry } from "@/lib/stock";
 import type { VoiceCharacter } from "@/lib/voices";
 import { VideoTemplateThumb } from "./VideoTemplateThumb";
+import { BROWSER_STORAGE } from "@/components/StorageGate";
 
 type VoiceMode = "ai" | "record" | "none";
 const STEPS = ["Business", "Photos", "Style", "Voice", "Finish"] as const;
@@ -306,7 +307,13 @@ export default function QuickAdWizard({ onClose }: { onClose: () => void }) {
                   </button>
                 ))}
               </div>
-              {!characters.length && <p className="text-xs text-muted">AI voices need Piper installed (npm run setup:piper). You can still record your own voice.</p>}
+              {!characters.length && (
+                <p className="text-xs text-muted">
+                  {BROWSER_STORAGE
+                    ? "The free Urdu AI voices run on the self-hosted version (on your own computer). Here you can record your own voice or upload a recording."
+                    : "AI voices need Piper installed (npm run setup:piper). You can still record your own voice."}
+                </p>
+              )}
               {voiceMode === "ai" && (
                 <>
                   <div className="grid grid-cols-2 gap-2">

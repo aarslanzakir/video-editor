@@ -7,6 +7,7 @@ import { uploadFile, placeVoiceover } from "@/lib/actions";
 import type { MediaItem } from "@/lib/types";
 import { PanelHeader, fmtTime } from "../../ui";
 import StockSection from "./StockSection";
+import { BROWSER_STORAGE } from "@/components/StorageGate";
 
 const ACCEPT = "video/mp4,video/quicktime,video/webm,.mov,.mp4,.webm,.m4v,image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp,audio/*,.mp3,.wav,.m4a,.aac,.ogg";
 
@@ -62,7 +63,7 @@ export default function MediaPanel() {
 
   return (
     <div className="flex h-full flex-col">
-      <PanelHeader title="Media library" sub="Photos, videos & audio stay on your machine" />
+      <PanelHeader title="Media library" sub={BROWSER_STORAGE ? "Saved privately in this browser on this device" : "Photos, videos & audio stay on your machine"} />
       <div className="flex gap-1 px-3 pt-3">
         <button onClick={() => setTab("mine")} className={clsx("flex-1 rounded-md py-2 text-xs font-medium", tab === "mine" ? "bg-accent text-white" : "bg-panel2 text-muted hover:text-white")}>
           My media
